@@ -1,0 +1,6 @@
+# The gallery shows every component page in the light and dark themes.
+# Review covers those screenshots and the print PDFs (print/<component>.pdf).
+gallery:
+  groups:
+    - name: Components
+      include: ["components/**"]
