@@ -5,7 +5,8 @@
 // The ad column is hidden, animations are off, Math.random and the clock are fixed, and the
 // animated .loading spinners are masked, so two runs of the same commit give the same images.
 // usage: node visualci/shoot.mjs <docs build dir> <out dir> [names,comma,separated]
-// env: MODES (default light,dark,print), WIDTH (default 1280)
+// env: MODES (default light,dark,print), WIDTH (default 1280),
+//      PRINT: the components printed to PDF (default: those whose CSS has print rules)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const modes = (process.env.MODES || 'light,dark,print').split(',');
 const width = Number(process.env.WIDTH || 1280);
+const printed = (process.env.PRINT || 'avatar,checkbox,divider,radial-progress,radio,timeline,toggle').split(',');
 let n = 0, failed = 0;
 for (const mode of modes) {
   const theme = mode === 'dark' ? 'dark' : 'light';
@@ -32,6 +34,7 @@ for (const mode of modes) {
   await ctx.clock.install({ time: new Date('2030-01-15T15:00:00Z') });
   const page = await ctx.newPage();
   for (const name of names) {
+    if (mode === 'print' && !printed.includes(name)) continue;
     try {
       await page.goto(`${origin}/components/${name}/`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.querySelectorAll('.carbonads-responsive').forEach(e => { const s = e.closest('.sticky'); if (s) s.style.visibility = 'hidden'; }));
